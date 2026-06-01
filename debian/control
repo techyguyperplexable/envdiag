@@ -1,0 +1,24 @@
+Source: envdiag
+Section: utils
+Priority: optional
+Maintainer: envdiag maintainers <envdiag@example.invalid>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://example.invalid/envdiag
+Vcs-Browser: https://example.invalid/envdiag
+Vcs-Git: https://example.invalid/envdiag.git
+
+Package: envdiag
+Architecture: any
+Depends: ${misc:Depends}, ${shlibs:Depends}
+Description: diagnose env behavior that changes between launchers
+ envdiag captures, compares, explains, and tests Unix process environments.
+ It helps diagnose commands that work in one launch context but fail in
+ another, such as shell versus sudo, shell versus cron, terminal versus
+ desktop launcher, or shell versus systemd service.
+ .
+ It can inspect PATH, HOME, locale variables, XDG runtime state, loader and
+ language search paths, proxy variables, sudo and systemd launcher hints, and
+ run commands under generated cron, systemd, sudo, login, or minimal style
+ profiles.

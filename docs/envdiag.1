@@ -1,0 +1,214 @@
+.TH ENVDIAG 1 "June 2026" "envdiag 0.1.0" "User Commands"
+.SH NAME
+envdiag \- diagnose env weirdness between launchers
+.SH SYNOPSIS
+.B envdiag
+.I command
+.RI [ options ]
+.SH DESCRIPTION
+.B envdiag
+captures, compares, explains, and tests Unix process environments.
+Use it for commands that work in one launch context but fail in another,
+such as shell versus sudo, shell versus cron, terminal versus desktop launcher,
+or shell versus systemd service.
+.PP
+By default,
+.B envdiag
+redacts variables whose names look sensitive.
+Use
+.B --no-redact
+only for local debugging output that will not be shared.
+.SH COMMANDS
+.TP
+.B capture
+Capture the current process environment.
+.TP
+.B doctor
+Run environment diagnostics and optionally resolve command names through PATH.
+.TP
+.B diff
+Compare two envdiag dump captures.
+.TP
+.B explain
+Explain common environment variables and show their current values.
+.TP
+.B run
+Run a command under a generated environment profile.
+.TP
+.B which
+Resolve command names using PATH.
+.TP
+.B profiles
+List available run profiles.
+.TP
+.B version
+Print version information.
+.SH CAPTURE
+.SY envdiag capture
+.RB [ --format
+.IR text | dump | shell | json ]
+.RB [ --output
+.IR file ]
+.RB [ --redact | --no-redact ]
+.RB [ --diagnostics | --no-diagnostics ]
+.YS
+.PP
+The
+.B text
+format is for humans.
+The
+.B dump
+format is a stable envdiag format used by
+.BR "envdiag diff" .
+The
+.B shell
+format prints export commands.
+The
+.B json
+format prints metadata, environment entries, and diagnostics.
+.SH DOCTOR
+.SY envdiag doctor
+.RB [ --json ]
+.RB [ --redact | --no-redact ]
+.RI [ command
+...]
+.YS
+.PP
+Diagnostics include checks for:
+.IP \(bu 2
+missing, empty, relative, duplicate, not a directory, or world writable PATH entries
+.IP \(bu 2
+missing or unusual HOME
+.IP \(bu 2
+PWD mismatch with getcwd(3)
+.IP \(bu 2
+missing or not executable SHELL
+.IP \(bu 2
+missing locale variables
+.IP \(bu 2
+broken TMPDIR
+.IP \(bu 2
+unusual XDG_RUNTIME_DIR ownership or permissions
+.IP \(bu 2
+spicy dynamic loader and language path variables
+.IP \(bu 2
+proxy variables and launcher hints from sudo, SSH, graphical sessions, and systemd
+.PP
+When command names are supplied,
+.B envdiag doctor
+also reports every executable match found through PATH.
+.SH DIFF
+.SY envdiag diff
+.RB [ --redact | --no-redact ]
+.I left.dump
+.I right.dump
+.YS
+.PP
+Compare two dump captures created with
+.BR "envdiag capture --format dump" .
+The exit status is 0 when no differences are present and 1 when differences are found.
+.SH EXPLAIN
+.SY envdiag explain
+.RB [ --current | --no-current ]
+.RB [ --json ]
+.RI [ variable
+...]
+.YS
+.PP
+Without variable arguments,
+.B envdiag explain
+lists variables it knows how to explain.
+.SH RUN
+.SY envdiag run
+.RB [ --profile
+.IR name ]
+.RB [ --set
+.IR name=value ]
+.RB [ --unset
+.IR name ]
+.RB [ --chdir
+.IR dir ]
+.RB [ --dry-run ]
+.RB [ --print-env ]
+.RB [ --redact | --no-redact ]
+.B --
+.I command
+.RI [ arg
+...]
+.YS
+.PP
+The command is executed with
+.BR execve (2)
+using the generated environment.
+If the command name does not contain a slash,
+.B envdiag
+searches the selected profile's PATH.
+.PP
+Profiles are approximations, useful for reproducing launcher shaped bugs without
+editing the real launcher first:
+.TP
+.B current
+Copy the current process environment.
+.TP
+.B clean
+Use login style basics: HOME, USER, LOGNAME, SHELL, PATH, locale, and TERM.
+.TP
+.B login
+Use clean plus common desktop and SSH session variables when present.
+.TP
+.B cron
+Use SHELL=/bin/sh, HOME, LOGNAME, USER, and PATH=/usr/bin:/bin.
+.TP
+.B systemd
+Use service style identity, PATH, locale, and inherited systemd markers.
+.TP
+.B minimal
+Use only PATH=/usr/bin:/bin and LANG=C.UTF-8.
+.TP
+.B sudo_reset
+Use sudo env_reset style, secure PATH, preserved TERM and locale.
+.SH WHICH
+.SY envdiag which
+.RB [ --profile
+.IR name ]
+.I command
+.RI [ command
+...]
+.YS
+.PP
+Resolve command names using the selected profile's PATH.
+.SH EXAMPLES
+.EX
+envdiag capture
+envdiag capture --format dump -o before.dump
+sudo envdiag capture --format dump -o sudo.dump
+envdiag diff before.dump sudo.dump
+envdiag doctor sh make python3
+envdiag explain PATH HOME XDG_RUNTIME_DIR
+envdiag run --profile cron --dry-run -- ./backup.sh
+.EE
+.SH EXIT STATUS
+.TP
+0
+The command completed successfully, or no differences were found by
+.BR diff .
+.TP
+1
+A normal failure occurred, or
+.B diff
+found differences.
+.TP
+2
+Usage error or invalid input.
+.TP
+126
+.B run
+found a command but could not execute it.
+.TP
+127
+.B run
+could not find the requested command.
+.SH AUTHORS
+envdiag contributors.
+.SH LICENSE
+MIT/Expat.

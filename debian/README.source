@@ -1,0 +1,9 @@
+envdiag uses the standard non native Debian source package layout.
+
+For local binary package testing from this working tree, use:
+
+    dpkg-buildpackage -b -us -uc
+
+For an uploadable source package, create an upstream release tarball such as
+envdiag_0.1.0.orig.tar.xz, keep Debian changes in debian/, and build the source
+package with the normal Debian workflow.

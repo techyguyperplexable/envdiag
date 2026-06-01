@@ -1,0 +1,12 @@
+#!/bin/sh
+
+set -eu
+
+TMP=$(mktemp /tmp/envdiag_smoke.XXXXXX)
+trap 'rm -f "$TMP"' EXIT INT TERM
+
+envdiag --version
+envdiag explain PATH >/dev/null
+envdiag capture --format dump >"$TMP"
+envdiag diff "$TMP" "$TMP"
+envdiag run --profile minimal --set ENVDIAG_SMOKE=ok -- /usr/bin/printenv ENVDIAG_SMOKE | grep -qx ok

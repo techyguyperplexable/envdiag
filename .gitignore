@@ -1,0 +1,15 @@
+/build/
+/envdiag
+*.o
+*.a
+*.deb
+*.build
+*.buildinfo
+*.changes
+*.dsc
+*.tar.*
+debian/.debhelper/
+debian/debhelper-build-stamp
+debian/envdiag/
+debian/files
+debian/*.substvars
