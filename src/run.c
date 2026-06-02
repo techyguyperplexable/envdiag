@@ -356,7 +356,7 @@ static void exec_candidate(const char *path, char **argv, char **envp)
     }
 }
 
-static int execute_with_environment(const env_set_t *set, char **argv)
+int execute_with_environment(const env_set_t *set, char **argv)
 {
     char **envp;
     const char *path;
@@ -579,8 +579,7 @@ int run_main(int argc, char **argv)
     env_set_sort(&set);
 
     if (options.dry_run || options.print_env) {
-        fprintf(stdout, "envdiag run\n");
-        fprintf(stdout, "===========\n\n");
+        print_command_title(stdout, "run");
         fprintf(stdout, "profile: %s\n", options.profile);
         if (options.chdir_path != NULL)
             fprintf(stdout, "chdir: %s\n", options.chdir_path);

@@ -1,9 +1,9 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: envdiag
-Source: https://example.invalid/envdiag
+Source: https://github.com/techyguyperplexable/envdiag
 
 Files: *
-Copyright: 2026 envdiag contributors
+Copyright: 2026 Josh Law <josh2@disroot.org>
 License: Expat
 
 License: Expat

@@ -70,6 +70,43 @@ size_t diag_list_count_severity(const diag_list_t *list, diag_severity_t severit
     return count;
 }
 
+diag_score_t diagnostics_score(const diag_list_t *list)
+{
+    diag_score_t score;
+    int total;
+
+    score.errors = diag_list_count_severity(list, DIAG_ERROR);
+    score.warnings = diag_list_count_severity(list, DIAG_WARNING);
+    score.infos = diag_list_count_severity(list, DIAG_INFO);
+
+    /*
+     * Not science, just a quick cooked meter. Errors hit hard, info barely
+     * pokes it.
+     */
+    total = 100;
+    total -= (int)score.errors * 30;
+    total -= (int)score.warnings * 10;
+    total -= (int)score.infos * 2;
+
+    if (total < 0)
+        total = 0;
+    if (total > 100)
+        total = 100;
+
+    score.total = total;
+
+    if (score.errors > 0 || total < 50)
+        score.label = "cooked";
+    else if (score.warnings >= 3 || total < 75)
+        score.label = "spicy";
+    else if (score.warnings > 0 || score.infos > 0)
+        score.label = "okay";
+    else
+        score.label = "clean";
+
+    return score;
+}
+
 static void check_path_segment(const char *segment, size_t index, const string_list_t *seen, diag_list_t *list)
 {
     struct stat st;

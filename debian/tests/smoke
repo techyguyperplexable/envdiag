@@ -10,3 +10,4 @@ envdiag explain PATH >/dev/null
 envdiag capture --format dump >"$TMP"
 envdiag diff "$TMP" "$TMP"
 envdiag run --profile minimal --set ENVDIAG_SMOKE=ok -- /usr/bin/printenv ENVDIAG_SMOKE | grep -qx ok
+envdiag sandbox --dry-run --engine docker --image debian:trixie -- /bin/true >/dev/null

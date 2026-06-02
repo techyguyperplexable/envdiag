@@ -1,4 +1,4 @@
-.TH ENVDIAG 1 "June 2026" "envdiag 0.1.0" "User Commands"
+.TH ENVDIAG 1 "June 2026" "envdiag 0.0.2" "User Commands"
 .SH NAME
 envdiag \- diagnose env weirdness between launchers
 .SH SYNOPSIS
@@ -34,6 +34,9 @@ Explain common environment variables and show their current values.
 .TP
 .B run
 Run a command under a generated environment profile.
+.TP
+.B sandbox
+Run a command through native namespaces, Docker, or LXC.
 .TP
 .B which
 Resolve command names using PATH.
@@ -97,6 +100,10 @@ proxy variables and launcher hints from sudo, SSH, graphical sessions, and syste
 When command names are supplied,
 .B envdiag doctor
 also reports every executable match found through PATH.
+.PP
+.B envdiag doctor
+prints a total score out of 100. It is a quick "how cooked is this env"
+hint before reading every diagnostic.
 .SH DIFF
 .SY envdiag diff
 .RB [ --redact | --no-redact ]
@@ -167,6 +174,70 @@ Use only PATH=/usr/bin:/bin and LANG=C.UTF-8.
 .TP
 .B sudo_reset
 Use sudo env_reset style, secure PATH, preserved TERM and locale.
+.SH SANDBOX
+.SY envdiag sandbox
+.RB [ --engine
+.IR auto | native | namespaces | docker | lxc ]
+.RB [ --image
+.IR image ]
+.RB [ --container
+.IR name ]
+.RB [ --profile
+.IR name ]
+.RB [ --set
+.IR name=value ]
+.RB [ --unset
+.IR name ]
+.RB [ --chdir
+.IR dir ]
+.RB [ --no-network | --network ]
+.RB [ --dry-run ]
+.RB [ --print-env ]
+.RB [ --redact | --no-redact ]
+.B --
+.I command
+.RI [ arg
+...]
+.YS
+.PP
+Build an envdiag profile, apply
+.B --set
+and
+.B --unset,
+then run the command through the selected sandbox engine.
+.PP
+.B auto
+uses Docker when
+.B --image
+is set, LXC when
+.B --container
+is set, and native namespaces otherwise.
+.TP
+.B native
+Uses Linux namespaces for mount, IPC, hostname, and optionally network isolation.
+This is namespace mode, not a full virtual machine.
+.TP
+.B docker
+Runs
+.B docker run --rm -i
+with the image supplied by
+.BR --image .
+The current directory is mounted into the same path when possible.
+.TP
+.B lxc
+Runs
+.B lxc exec
+inside the existing container supplied by
+.BR --container .
+envdiag does not create or manage the container.
+.PP
+.B --dry-run
+prints the selected engine, command, and generated environment without running it.
+.PP
+.B --no-network
+works for native and Docker engines. It is rejected for LXC because
+.B lxc exec
+cannot change networking on a container that is already running.
 .SH WHICH
 .SY envdiag which
 .RB [ --profile
@@ -186,6 +257,9 @@ envdiag diff before.dump sudo.dump
 envdiag doctor sh make python3
 envdiag explain PATH HOME XDG_RUNTIME_DIR
 envdiag run --profile cron --dry-run -- ./backup.sh
+envdiag sandbox --dry-run -- /usr/bin/env
+envdiag sandbox --engine docker --image debian:trixie -- /bin/sh -c 'env | sort'
+envdiag sandbox --engine lxc --container mybox -- /bin/sh -lc 'env'
 .EE
 .SH EXIT STATUS
 .TP
@@ -203,12 +277,20 @@ Usage error or invalid input.
 .TP
 126
 .B run
+or
+.B sandbox
 found a command but could not execute it.
 .TP
 127
 .B run
+or
+.B sandbox
 could not find the requested command.
+.TP
+125
+.B sandbox
+hit an engine or namespace setup failure.
 .SH AUTHORS
-envdiag contributors.
+Josh Law and envdiag contributors.
 .SH LICENSE
 MIT/Expat.

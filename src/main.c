@@ -63,6 +63,8 @@ static int option_value(int argc, char **argv, int *index, const char *long_name
 
 void usage(FILE *out)
 {
+    print_program_title(out);
+    fprintf(out, "\n");
     fprintf(out, "Usage: envdiag <command> [options]\n");
     fprintf(out, "\n");
     fprintf(out, "Commands:\n");
@@ -71,6 +73,7 @@ void usage(FILE *out)
     fprintf(out, "  diff        compare two envdiag dump captures\n");
     fprintf(out, "  explain     explain environment variables\n");
     fprintf(out, "  run         run a command under a chosen environment profile\n");
+    fprintf(out, "  sandbox     run a command with native namespaces, Docker, or LXC\n");
     fprintf(out, "  which       resolve commands using PATH\n");
     fprintf(out, "  profiles    list run profiles\n");
     fprintf(out, "  version     print version information\n");
@@ -81,6 +84,8 @@ void usage(FILE *out)
 void command_usage(const char *command, FILE *out)
 {
     if (streq(command, "capture")) {
+        print_program_title(out);
+        fprintf(out, "\n");
         fprintf(out, "Usage: envdiag capture [options]\n");
         fprintf(out, "\n");
         fprintf(out, "Options:\n");
@@ -94,6 +99,8 @@ void command_usage(const char *command, FILE *out)
     }
 
     if (streq(command, "doctor")) {
+        print_program_title(out);
+        fprintf(out, "\n");
         fprintf(out, "Usage: envdiag doctor [options] [--] [COMMAND ...]\n");
         fprintf(out, "\n");
         fprintf(out, "Options:\n");
@@ -106,6 +113,8 @@ void command_usage(const char *command, FILE *out)
     }
 
     if (streq(command, "diff")) {
+        print_program_title(out);
+        fprintf(out, "\n");
         fprintf(out, "Usage: envdiag diff [options] LEFT.dump RIGHT.dump\n");
         fprintf(out, "\n");
         fprintf(out, "Options:\n");
@@ -117,6 +126,8 @@ void command_usage(const char *command, FILE *out)
     }
 
     if (streq(command, "explain")) {
+        print_program_title(out);
+        fprintf(out, "\n");
         fprintf(out, "Usage: envdiag explain [options] [VARIABLE ...]\n");
         fprintf(out, "\n");
         fprintf(out, "Options:\n");
@@ -129,6 +140,8 @@ void command_usage(const char *command, FILE *out)
     }
 
     if (streq(command, "run")) {
+        print_program_title(out);
+        fprintf(out, "\n");
         fprintf(out, "Usage: envdiag run [options] [--] COMMAND [ARG ...]\n");
         fprintf(out, "\n");
         fprintf(out, "Options:\n");
@@ -143,7 +156,34 @@ void command_usage(const char *command, FILE *out)
         return;
     }
 
+    if (streq(command, "sandbox")) {
+        print_program_title(out);
+        fprintf(out, "\n");
+        fprintf(out, "Usage: envdiag sandbox [options] [--] COMMAND [ARG ...]\n");
+        fprintf(out, "\n");
+        fprintf(out, "Options:\n");
+        fprintf(out, "      --engine auto|native|namespaces|docker|lxc\n");
+        fprintf(out, "      --image IMAGE                   Docker image for docker mode\n");
+        fprintf(out, "      --container NAME                LXC container for lxc mode\n");
+        fprintf(out, "      --profile NAME                  environment profile to build first\n");
+        fprintf(out, "      --set NAME=VALUE                set or override an environment variable\n");
+        fprintf(out, "      --unset NAME                    remove an environment variable\n");
+        fprintf(out, "      --chdir DIR                     change directory before COMMAND\n");
+        fprintf(out, "      --no-network                    ask the engine for no network\n");
+        fprintf(out, "      --network                       keep network on (default)\n");
+        fprintf(out, "  -n, --dry-run                       print the plan without running COMMAND\n");
+        fprintf(out, "  -p, --print-env                     print the command environment before running\n");
+        fprintf(out, "      --redact                        redact likely secrets when printing (default)\n");
+        fprintf(out, "      --no-redact                     print values exactly when printing\n");
+        fprintf(out, "\n");
+        fprintf(out, "Auto mode picks Docker when --image is set, LXC when --container is set,\n");
+        fprintf(out, "and native namespaces otherwise. Native is namespace mode and may need root.\n");
+        return;
+    }
+
     if (streq(command, "which")) {
+        print_program_title(out);
+        fprintf(out, "\n");
         fprintf(out, "Usage: envdiag which [options] COMMAND ...\n");
         fprintf(out, "\n");
         fprintf(out, "Options:\n");
@@ -457,7 +497,7 @@ int main(int argc, char **argv)
     }
 
     if (streq(command, "-V") || streq(command, "--version") || streq(command, "version")) {
-        fprintf(stdout, "envdiag %s\n", ENVDIAG_VERSION);
+        print_program_title(stdout);
         return 0;
     }
 
@@ -475,6 +515,9 @@ int main(int argc, char **argv)
 
     if (streq(command, "run"))
         return run_main(argc - 2, &argv[2]);
+
+    if (streq(command, "sandbox"))
+        return sandbox_main(argc - 2, &argv[2]);
 
     if (streq(command, "which"))
         return which_main(argc - 2, &argv[2]);

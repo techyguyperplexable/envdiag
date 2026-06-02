@@ -17,7 +17,9 @@ in its own lane.
 `src/` contains the CLI program:
 
 - `main.c` dispatches top level commands and parses command specific options.
+- `title.c` prints the shared envdiag title line.
 - `run.c` builds environment profiles and executes commands with `execve(2)`.
+- `sandbox.c` runs commands through native namespaces, Docker, or LXC.
 - `report.c` prints captures, diagnostics, diffs, JSON, shell exports, and
   command lookup reports.
 - `explain.c` provides built in explanations for common environment variables.

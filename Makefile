@@ -14,9 +14,11 @@ PROGRAM := envdiag
 BUILD_DIR := build
 SRC := \
 	src/main.c \
+	src/title.c \
 	src/report.c \
 	src/explain.c \
 	src/run.c \
+	src/sandbox.c \
 	lib/util.c \
 	lib/envset.c \
 	lib/diagnostics.c

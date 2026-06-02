@@ -1,5 +1,7 @@
-envdiag (0.1.0-1) unstable; urgency=medium
+envdiag (0.0.2-1) unstable; urgency=medium
 
-  * Initial release. (Closes: #nnnnnn)
+  * Add doctor score output.
+  * Add sandbox command with native namespace, Docker, and LXC engines.
+  * Add the "Made by josh :)" title line.
 
- -- envdiag maintainers <envdiag@example.invalid>  Mon, 01 Jun 2026 00:00:00 +0000
+ -- Josh Law <josh2@disroot.org>  Tue, 02 Jun 2026 00:00:00 +0000

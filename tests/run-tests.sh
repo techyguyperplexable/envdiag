@@ -54,6 +54,8 @@ assert_not_contains() {
 
 "$BIN" --version >"$WORK/version.out"
 assert_contains "$WORK/version.out" "envdiag" "version output contains program name"
+assert_contains "$WORK/version.out" "0.0.2" "version output contains release"
+assert_contains "$WORK/version.out" "Made by josh :)" "version output contains Josh title"
 pass "version"
 
 "$BIN" explain PATH >"$WORK/explain_path.out"
@@ -96,6 +98,33 @@ if [ "$(cat "$WORK/run_printenv.out")" != "bar" ]; then
 fi
 pass "run executes command"
 
+"$BIN" sandbox --dry-run -- /usr/bin/env >"$WORK/sandbox_native.out"
+assert_contains "$WORK/sandbox_native.out" "envdiag sandbox - Made by josh :)" "sandbox dry run emits title"
+assert_contains "$WORK/sandbox_native.out" "engine: native" "sandbox auto dry run picks native"
+assert_contains "$WORK/sandbox_native.out" "PATH=/usr/bin:/bin" "sandbox minimal profile has PATH"
+pass "sandbox dry run native"
+
+"$BIN" sandbox --dry-run --engine docker --image debian:trixie --no-network -- /bin/true >"$WORK/sandbox_docker.out"
+assert_contains "$WORK/sandbox_docker.out" "engine: docker" "sandbox docker dry run reports docker"
+assert_contains "$WORK/sandbox_docker.out" "image: debian:trixie" "sandbox docker dry run reports image"
+assert_contains "$WORK/sandbox_docker.out" "network: off" "sandbox docker dry run reports no network"
+pass "sandbox dry run docker"
+
+"$BIN" sandbox --dry-run --engine lxc --container envbox -- /bin/true >"$WORK/sandbox_lxc.out"
+assert_contains "$WORK/sandbox_lxc.out" "engine: lxc" "sandbox lxc dry run reports lxc"
+assert_contains "$WORK/sandbox_lxc.out" "container: envbox" "sandbox lxc dry run reports container"
+pass "sandbox dry run lxc"
+
+set +e
+"$BIN" sandbox --dry-run --engine lxc --container envbox --no-network -- /bin/true >"$WORK/sandbox_lxc_nonet.out" 2>"$WORK/sandbox_lxc_nonet.err"
+SANDBOX_LXC_NONET_RC=$?
+set -e
+if [ "$SANDBOX_LXC_NONET_RC" -ne 2 ]; then
+    fail "sandbox rejects lxc no network"
+fi
+assert_contains "$WORK/sandbox_lxc_nonet.err" "cannot switch network off" "sandbox explains lxc network limit"
+pass "sandbox rejects lxc no network"
+
 "$BIN" which sh >"$WORK/which.out"
 assert_contains "$WORK/which.out" "sh" "which reports command name"
 assert_contains "$WORK/which.out" "/sh" "which finds sh in PATH"
@@ -113,6 +142,7 @@ pass "which missing direct path"
 
 "$BIN" doctor sh >"$WORK/doctor.out"
 assert_contains "$WORK/doctor.out" "envdiag doctor" "doctor emits header"
+assert_contains "$WORK/doctor.out" "score:" "doctor emits total score"
 assert_contains "$WORK/doctor.out" "Command lookup" "doctor includes command lookup"
 pass "doctor"
 

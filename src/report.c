@@ -314,6 +314,24 @@ static void print_json_diagnostics(const diag_list_t *diagnostics, FILE *out)
     fprintf(out, "  ]");
 }
 
+static void print_json_score(const diag_list_t *diagnostics, FILE *out)
+{
+    diag_score_t score;
+    char *label_json;
+
+    score = diagnostics_score(diagnostics);
+    label_json = json_escape(score.label);
+
+    fprintf(out, "  \"score\": {\"total\": %d, \"label\": %s, \"errors\": %zu, \"warnings\": %zu, \"infos\": %zu}",
+            score.total,
+            label_json,
+            score.errors,
+            score.warnings,
+            score.infos);
+
+    free(label_json);
+}
+
 void print_env_json_object(const env_set_t *set, const diag_list_t *diagnostics, int redact, FILE *out)
 {
     fprintf(out, "{\n");
@@ -322,15 +340,23 @@ void print_env_json_object(const env_set_t *set, const diag_list_t *diagnostics,
     print_json_environment(set, redact, out);
     fprintf(out, ",\n");
     print_json_diagnostics(diagnostics, out);
+    if (diagnostics != NULL) {
+        fprintf(out, ",\n");
+        print_json_score(diagnostics, out);
+    }
     fprintf(out, "\n}\n");
 }
 
 void print_diagnostics_text(const diag_list_t *diagnostics, FILE *out)
 {
     size_t i;
+    diag_score_t score;
+
+    score = diagnostics_score(diagnostics);
 
     if (diagnostics == NULL || diagnostics->len == 0) {
         fprintf(out, "Diagnostics\n");
+        fprintf(out, "  score: %d/100 (%s)\n", score.total, score.label);
         fprintf(out, "  no issues found\n\n");
         return;
     }
@@ -340,6 +366,7 @@ void print_diagnostics_text(const diag_list_t *diagnostics, FILE *out)
             diag_list_count_severity(diagnostics, DIAG_ERROR),
             diag_list_count_severity(diagnostics, DIAG_WARNING),
             diag_list_count_severity(diagnostics, DIAG_INFO));
+    fprintf(out, "  score: %d/100 (%s)\n", score.total, score.label);
 
     for (i = 0; i < diagnostics->len; i++) {
         const diag_item_t *item = &diagnostics->items[i];
@@ -368,8 +395,7 @@ int report_capture(const env_set_t *set, const capture_options_t *options)
 
     switch (options->format) {
     case OUTPUT_TEXT:
-        fprintf(out, "envdiag capture\n");
-        fprintf(out, "===============\n\n");
+        print_command_title(out, "capture");
         print_process_text(out);
         print_limits_text(out);
         print_env_text(set, options->redact, out);
@@ -416,6 +442,8 @@ static void print_doctor_json(const env_set_t *set, const diag_list_t *diagnosti
     fprintf(out, ",\n");
     print_json_diagnostics(diagnostics, out);
     fprintf(out, ",\n");
+    print_json_score(diagnostics, out);
+    fprintf(out, ",\n");
     fprintf(out, "  \"commands\": [\n");
 
     first = 1;
@@ -440,8 +468,7 @@ int report_doctor(const env_set_t *set, const diag_list_t *diagnostics, const do
         return ferror(out) ? -1 : 0;
     }
 
-    fprintf(out, "envdiag doctor\n");
-    fprintf(out, "==============\n\n");
+    print_command_title(out, "doctor");
     print_process_text(out);
     print_limits_text(out);
     print_diagnostics_text(diagnostics, out);
@@ -670,8 +697,7 @@ int report_diff_files(const char *left_path, const char *right_path, int redact,
     env_set_sort(&left);
     env_set_sort(&right);
 
-    fprintf(out, "envdiag diff\n");
-    fprintf(out, "============\n\n");
+    print_command_title(out, "diff");
     fprintf(out, "left:  %s (%zu entries)\n", left_path, left.len);
     fprintf(out, "right: %s (%zu entries)\n\n", right_path, right.len);
 

@@ -1,13 +1,13 @@
 Source: envdiag
 Section: utils
 Priority: optional
-Maintainer: envdiag maintainers <envdiag@example.invalid>
+Maintainer: Josh Law <josh2@disroot.org>
 Build-Depends: debhelper-compat (= 13)
 Standards-Version: 4.7.2
 Rules-Requires-Root: no
-Homepage: https://example.invalid/envdiag
-Vcs-Browser: https://example.invalid/envdiag
-Vcs-Git: https://example.invalid/envdiag.git
+Homepage: https://github.com/techyguyperplexable/envdiag
+Vcs-Browser: https://github.com/techyguyperplexable/envdiag
+Vcs-Git: https://github.com/techyguyperplexable/envdiag.git
 
 Package: envdiag
 Architecture: any

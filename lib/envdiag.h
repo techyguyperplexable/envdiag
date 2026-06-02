@@ -10,7 +10,8 @@
 #include <stdio.h>
 #include <sys/types.h>
 
-#define ENVDIAG_VERSION "0.1.0"
+#define ENVDIAG_VERSION "0.0.2"
+#define ENVDIAG_MADE_BY "Made by josh :)"
 
 typedef enum output_format {
     OUTPUT_TEXT,
@@ -51,6 +52,14 @@ typedef struct diag_list {
     size_t cap;
 } diag_list_t;
 
+typedef struct diag_score {
+    int total;
+    size_t errors;
+    size_t warnings;
+    size_t infos;
+    const char *label;
+} diag_score_t;
+
 typedef struct string_list {
     char **items;
     size_t len;
@@ -79,6 +88,27 @@ typedef struct run_options {
     string_list_t set_vars;
     string_list_t unset_vars;
 } run_options_t;
+
+typedef enum sandbox_engine {
+    SANDBOX_ENGINE_AUTO,
+    SANDBOX_ENGINE_NATIVE,
+    SANDBOX_ENGINE_DOCKER,
+    SANDBOX_ENGINE_LXC
+} sandbox_engine_t;
+
+typedef struct sandbox_options {
+    sandbox_engine_t engine;
+    const char *image;
+    const char *container;
+    const char *profile;
+    const char *chdir_path;
+    int no_network;
+    int dry_run;
+    int print_env;
+    int redact;
+    string_list_t set_vars;
+    string_list_t unset_vars;
+} sandbox_options_t;
 
 typedef struct explain_entry {
     const char *name;
@@ -134,6 +164,7 @@ void diag_list_add(diag_list_t *list, diag_severity_t severity, const char *id, 
 void diag_list_free(diag_list_t *list);
 size_t diag_list_count_severity(const diag_list_t *list, diag_severity_t severity);
 void diagnostics_build(const env_set_t *set, diag_list_t *list);
+diag_score_t diagnostics_score(const diag_list_t *list);
 
 int report_capture(const env_set_t *set, const capture_options_t *options);
 int report_doctor(const env_set_t *set, const diag_list_t *diagnostics, const doctor_options_t *options, int argc, char **argv);
@@ -146,12 +177,16 @@ void print_diagnostics_text(const diag_list_t *diagnostics, FILE *out);
 int explain_main(int argc, char **argv);
 
 int run_main(int argc, char **argv);
+int sandbox_main(int argc, char **argv);
 void print_profiles(FILE *out);
 int profile_build_env(const char *profile, env_set_t *set, char **error);
+int execute_with_environment(const env_set_t *set, char **argv);
 
 int command_resolve_report(const env_set_t *set, const char *command, FILE *out);
 int command_resolve_json(const env_set_t *set, const char *command, FILE *out, int *first);
 
+void print_program_title(FILE *out);
+void print_command_title(FILE *out, const char *command);
 void usage(FILE *out);
 void command_usage(const char *command, FILE *out);
 

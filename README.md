@@ -58,6 +58,9 @@ The doctor command checks the usual suspects:
 - sudo, SSH, GUI session, and systemd launcher hints
 - large environments that may approach `execve(2)` limits
 
+Doctor also prints a total score out of 100. It is not science, just a quick
+"how cooked is this env" number before you read every detail.
+
 When command names are supplied, envdiag resolves them using the active `PATH`
 and reports every executable match. If there are two `python3`s, you will see
 the one that wins and the one waiting to ruin your afternoon.
@@ -103,6 +106,29 @@ editing real jobs or units first.
 - `sudo_reset`: sudo `env_reset` style, secure `PATH`, preserved `TERM` and locale
 
 The `run` command uses `execve(2)` with the constructed environment. If the command name does not contain a slash, envdiag searches the profile's `PATH`.
+
+### Run commands in a sandbox
+
+```sh
+envdiag sandbox --dry-run -- /usr/bin/env
+envdiag sandbox --engine native --no-network -- /bin/sh -c 'hostname; env'
+envdiag sandbox --engine docker --image debian:trixie -- /bin/sh -c 'env | sort'
+envdiag sandbox --engine lxc --container mybox -- /bin/sh -lc 'env'
+```
+
+Sandbox mode builds the same kind of env as `envdiag run`, then asks an engine
+to run the command somewhere more boxed in.
+
+- `auto`: Docker if `--image` is set, LXC if `--container` is set, otherwise native
+- `native`: Linux namespaces for mounts, IPC, hostname, and optionally network
+- `docker`: `docker run --rm -i`, using the image you pass with `--image`
+- `lxc`: `lxc exec` into an existing container from `--container`
+
+Native mode is namespace mode, not a full VM. It can fail if the kernel,
+container host, or permissions say no. Docker and LXC need their tools already
+installed and working. `--no-network` works for native and Docker; envdiag
+rejects it for LXC because `lxc exec` cannot change networking on a container
+that is already running.
 
 ## Build
 
